@@ -32,7 +32,15 @@ PowerSpec AI90, NVIDIA GeForce RTX 5090, 32 GB VRAM. This is the permanent high-
 
 ## Frozen memory baseline
 The memory/reranker work reached a quality point where model-specific tuning was intentionally paused on temporary hardware pending the 5090.
-Known strong result: qwen3.5:35b relevance gate was the quality baseline; 9B was faster but showed meaningful quality misses in prior comparisons. Preserve the existing benchmark suites and reproduce them before changing the production gate.
+
+Important historical controls to preserve:
+- earlier 20-case unified final-gate benchmark: 19/20 exact, 93.3% precision, 100% recall, 7/7 negatives; median gate about 1.58 s, max 5.67 s;
+- 35B-MLX holdout at its strongest recorded point: 31/32 exact (96.9%), 95.0% precision, 100% recall, 0 protocol failures; median gate 2.364 s, max 4.101 s;
+- 30-case end-to-end pipeline control on the temporary 5080: qwen3.5:35b scored 26/30 exact with 94.7% precision, 81.8% recall and about 24.3 s median gate;
+- 9B Q8 comparison on that 30-case suite: 24/30 exact, 72.7% recall and about 3.8 s median gate;
+- the speed advantage of 9B was not accepted because recall/quality losses were material.
+
+Preserve the existing smoke/full/hard/holdout/end-to-end suites and reproduce them before changing the production gate. Benchmark provenance matters: some earlier MLX numbers came from the M2 Max and are quality references, not direct 5090 latency controls.
 
 Initial 5090 profile:
 - conversation/gate model: qwen3.5:35b (non-MLX)
